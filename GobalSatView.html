@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOBE DASHBOARD — ÉCRAN DROIT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── VARIABLES ─────────────────────────────────────────────── */
+    :root {
+      --bg:         #080c10;
+      --surface:    #0d1520;
+      --border:     #1a2e45;
+      --accent:     #00d4ff;
+      --accent2:    #ff6b35;
+      --accent3:    #39ff14;
+      --warn:       #ffcc00;
+      --text:       #c8d8e8;
+      --dim:        #4a6070;
+      --font-mono:  'Share Tech Mono', monospace;
+      --font-ui:    'Barlow Condensed', sans-serif;
+      --header-h:   48px;
+      --bar-h:      28px;
+      --gap:        6px;
+    }
+
+    /* ─── RESET / BASE ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100vw; height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    /* ─── SCAN LINE OVERLAY ─────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.15) 2px,
+        rgba(0,0,0,0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─── HEADER ────────────────────────────────────────────────── */
+    header {
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 100;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), var(--accent3), transparent);
+      animation: scan 4s linear infinite;
+    }
+
+    @keyframes scan {
+      0%   { opacity: 0.3; }
+      50%  { opacity: 1; }
+      100% { opacity: 0.3; }
+    }
+
+    .header-title {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-shadow: 0 0 20px var(--accent);
+    }
+
+    .header-title span { color: var(--dim); font-weight: 300; }
+
+    .header-meta {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+    }
+
+    .header-meta .live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent3);
+    }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent3);
+      box-shadow: 0 0 8px var(--accent3);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.2; }
+    }
+
+    #clock {
+      font-size: 13px;
+      color: var(--text);
+      letter-spacing: 0.1em;
+    }
+
+    /* ─── CONTROLS BAR ──────────────────────────────────────────── */
+    .controls {
+      height: var(--bar-h);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 10px;
+      background: #060a0f;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ctrl-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      padding: 2px 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--dim);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: uppercase;
+    }
+
+    .ctrl-btn:hover, .ctrl-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0,212,255,0.06);
+      box-shadow: 0 0 10px rgba(0,212,255,0.15);
+    }
+
+    .ctrl-sep { flex: 1; }
+
+    .ctrl-label {
+      font-size: 9px;
+      color: var(--dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ─── GRID ──────────────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      gap: var(--gap);
+      padding: var(--gap);
+      background: #050810;
+      /* hauteur = 100vh - header - controls bar */
+      height: calc(100vh - var(--header-h) - var(--bar-h));
+    }
+
+    /* Layouts */
+    .grid.layout-2x2 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    .grid.layout-2x3 {
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    .grid.layout-focus {
+      grid-template-columns: 2fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    /* ─── TILE ──────────────────────────────────────────────────── */
+    .tile {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s;
+    }
+
+    .tile:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(0,212,255,0.1) inset;
+    }
+
+    /* Corner decorations */
+    .tile::before, .tile::after {
+      content: '';
+      position: absolute;
+      width: 10px; height: 10px;
+      z-index: 10;
+    }
+    .tile::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid var(--accent);
+      border-left: 2px solid var(--accent);
+    }
+    .tile::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+    }
+
+    /* Tile header bar */
+    .tile-bar {
+      height: 26px;
+      min-height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      background: rgba(0,0,0,0.5);
+      border-bottom: 1px solid var(--border);
+      z-index: 5;
+      flex-shrink: 0;
+    }
+
+    .tile-name {
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .tile-meta {
+      font-size: 9px;
+      color: var(--dim);
+      letter-spacing: 0.06em;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tile-tag {
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .tile-tag.meteo  { border-color: #00d4ff44; color: var(--accent); }
+    .tile-tag.aero   { border-color: #39ff1444; color: var(--accent3); }
+    .tile-tag.naval  { border-color: #ff6b3544; color: var(--accent2); }
+    .tile-tag.conflit{ border-color: #ff004444; color: #ff4444; }
+    .tile-tag.radar  { border-color: #ffcc0044; color: var(--warn); }
+    .tile-tag.sat    { border-color: #aa44ff44; color: #bb66ff; }
+
+    /* Tile body = iframe container */
+    .tile-body {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tile-body iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      /* Tente d'éviter les barres de scroll de l'iframe */
+      overflow: hidden;
+    }
+
+    /* Refresh countdown badge */
+    .refresh-badge {
+      position: absolute;
+      bottom: 6px; right: 8px;
+      font-size: 9px;
+      color: var(--dim);
+      background: rgba(0,0,0,0.7);
+      padding: 2px 6px;
+      z-index: 20;
+      pointer-events: none;
+      letter-spacing: 0.05em;
+    }
+
+    /* Loading overlay */
+    .tile-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      z-index: 15;
+      flex-direction: column;
+      gap: 12px;
+      transition: opacity 0.5s;
+    }
+
+    .tile-loading.hidden { opacity: 0; pointer-events: none; }
+
+    .spinner {
+      width: 30px; height: 30px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text {
+      font-size: 9px;
+      color: var(--dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* ─── STATUS BAR ────────────────────────────────────────────── */
+    /* (La statusbar est dans le header-meta, pas de barre en bas
+        pour garder tout l'espace aux tuiles) */
+
+    /* ─── TILE SPAN ─────────────────────────────────────────────── */
+    .tile.span-row { grid-row: span 2; }
+    .tile.span-col { grid-column: span 2; }
+
+    /* ─── ANIMATIONS ENTRÉE ─────────────────────────────────────── */
+    .tile {
+      animation: fadeInTile 0.4s ease both;
+    }
+    .tile:nth-child(1) { animation-delay: 0.05s; }
+    .tile:nth-child(2) { animation-delay: 0.12s; }
+    .tile:nth-child(3) { animation-delay: 0.19s; }
+    .tile:nth-child(4) { animation-delay: 0.26s; }
+    .tile:nth-child(5) { animation-delay: 0.33s; }
+    .tile:nth-child(6) { animation-delay: 0.40s; }
+
+    @keyframes fadeInTile {
+      from { opacity: 0; transform: scale(0.97); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* ─── RESPONSIVE SCROLLBAR MASQUÉ ──────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ HEADER ════════════════════════════════════════════════ -->
+  <header>
+    <div class="header-title">
+      GLOBE<span>/</span>DASHBOARD &nbsp;
+      <span style="font-size:13px; letter-spacing:0.1em;">// ÉCRAN DROIT — IMAGERIE SATELLITE</span>
+    </div>
+    <div class="header-meta">
+      <div class="live"><div class="dot"></div> LIVE</div>
+      <div>UTC <span id="clock">--:--:--</span></div>
+      <div id="tile-count" style="color:var(--accent)">6 SOURCES</div>
+    </div>
+  </header>
+
+  <!-- ═══ CONTROLS ══════════════════════════════════════════════ -->
+  <div class="controls">
+    <span class="ctrl-label">LAYOUT :</span>
+    <button class="ctrl-btn active" onclick="setLayout('2x3')">2×3</button>
+    <button class="ctrl-btn" onclick="setLayout('2x2')">2×2</button>
+    <button class="ctrl-btn" onclick="setLayout('focus')">FOCUS</button>
+    <div class="ctrl-sep"></div>
+    <span class="ctrl-label">REFRESH :</span>
+    <button class="ctrl-btn" onclick="refreshAll()">⟳ TOUT RAFRAÎCHIR</button>
+    <button class="ctrl-btn" onclick="toggleAutoRefresh()" id="auto-btn">AUTO: ON</button>
+    <div class="ctrl-sep"></div>
+    <span class="ctrl-label" id="next-refresh">PROCHAIN REFRESH : --s</span>
+  </div>
+
+  <!-- ═══ GRILLE PRINCIPALE ══════════════════════════════════════ -->
+  <div class="grid layout-2x3" id="grid">
+
+    <!-- TUILE 1 — MÉTÉO SATELLITE (Windy) -->
+    <div class="tile" id="tile-meteo">
+      <div class="tile-bar">
+        <span class="tile-name">☁ MÉTÉO SATELLITE</span>
+        <div class="tile-meta">
+          <span class="tile-tag meteo">METEO</span>
+          <span>Windy.com · Satellite IR</span>
+          <span id="age-meteo">–</span>
+        </div>
+      </div>
+      <div class="tile-body">
+        <div class="tile-loading" id="load-meteo">
+          <div class="spinner"></div>
+          <div class="loading-text">CHARGEMENT MÉTÉO…</div>
+        </div>
+        <iframe
+          id="iframe-meteo"
+          src="https://embed.windy.com/embed2.html?lat=40&lon=10&detailLat=48.85&detailLon=2.35&width=650&height=450&zoom=3&level=surface&overlay=satellite&product=ecmwf&menu=&message=&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1"
+          allowfullscreen
+          onload="onIframeLoad('meteo')"
+        ></iframe>
+        <div class="refresh-badge" id="badge-meteo">AUTO 5min</div>
+      </div>
+    </div>
+
+    <!-- TUILE 2 — TRAFIC AÉRIEN (ADS-B Exchange) -->
+    <div class="tile" id="tile-aero">
+      <div class="tile-bar">
+        <span class="tile-name">✈ TRAFIC AÉRIEN</span>
+        <div class="tile-meta">
+          <span class="tile-tag aero">AÉRIEN</span>
+          <span>ADS-B Exchange · Live</span>
+          <span id="age-aero">–</span>
+        </div>
+      </div>
+      <div class="tile-body">
+        <div class="tile-loading" id="load-aero">
+          <div class="spinner"></div>
+          <div class="loading-text">CHARGEMENT TRAFIC…</div>
+        </div>
+        <iframe
+          id="iframe-aero"
+          src="https://globe.adsbexchange.com/?lat=45&lon=10&zoom=4"
+          allowfullscreen
+          onload="onIframeLoad('aero')"
+        ></iframe>
+        <div class="refresh-badge" id="badge-aero">TEMPS RÉEL</div>
+      </div>
+    </div>
+
+    <!-- TUILE 3 — TRAFIC MARITIME (VesselFinder) -->
+    <div class="tile" id="tile-naval">
+      <div class="tile-bar">
+        <span class="tile-name">⚓ TRAFIC MARITIME</span>
+        <div class="tile-meta">
+          <span class="tile-tag naval">MARITIME</span>
+          <span>VesselFinder · AIS Live</span>
+          <span id="age-naval">–</span>
+        </div>
+      </div>
+      <div class="tile-body">
+        <div class="tile-loading" id="load-naval">
+          <div class="spinner"></div>
+          <div class="loading-text">CHARGEMENT AIS…</div>
+        </div>
+        <iframe
+          id="iframe-naval"
+          src="https://www.vesselfinder.com/aismap?zoom=3&lat=40&lon=10&width=100%25&height=100%25&names=1&mmsi=&imo=&internalDragging=1"
+          allowfullscreen
+          onload="onIframeLoad('naval')"
+        ></iframe>
+        <div class="refresh-badge" id="badge-naval">AUTO 3min</div>
+      </div>
+    </div>
+
+    <!-- TUILE 4 — ZONES DE CONFLIT (LiveUAMap) -->
+    <div class="tile" id="tile-conflit">
+      <div class="tile-bar">
+        <span class="tile-name">⚠ ZONES DE CONFLIT</span>
+        <div class="tile-meta">
+          <span class="tile-tag conflit">CONFLIT</span>
+          <span>LiveUAMap · Événements</span>
+          <span id="age-conflit">–</span>
+        </div>
+      </div>
+      <div class="tile-body">
+        <div class="tile-loading" id="load-conflit">
+          <div class="spinner"></div>
+          <div class="loading-text">CHARGEMENT CARTE…</div>
+        </div>
+        <iframe
+          id="iframe-conflit"
+          src="https://liveuamap.com/en"
+          allowfullscreen
+          onload="onIframeLoad('conflit')"
+        ></iframe>
+        <div class="refresh-badge" id="badge-conflit">AUTO 10min</div>
+      </div>
+    </div>
+
+    <!-- TUILE 5 — RADAR PRÉCIPITATIONS (RainViewer) -->
+    <div class="tile" id="tile-radar">
+      <div class="tile-bar">
+        <span class="tile-name">🌧 RADAR PRÉCIPITATIONS</span>
+        <div class="tile-meta">
+          <span class="tile-tag radar">RADAR</span>
+          <span>RainViewer · Global</span>
+          <span id="age-radar">–</span>
+        </div>
+      </div>
+      <div class="tile-body">
+        <div class="tile-loading" id="load-radar">
+          <div class="spinner"></div>
+          <div class="loading-text">CHARGEMENT RADAR…</div>
+        </div>
+        <iframe
+          id="iframe-radar"
+          src="https://www.rainviewer.com/map.html?loc=45,10,3&oCS=1&oSM=1&oAP=1&c=3&o=83&lm=1&layer=radar&sm=1&sn=1"
+          allowfullscreen
+          onload="onIframeLoad('radar')"
+        ></iframe>
+        <div class="refresh-badge" id="badge-radar">AUTO 5min</div>
+      </div>
+    </div>
+
+    <!-- TUILE 6 — IMAGERIE NASA WORLDVIEW -->
+    <div class="tile" id="tile-nasa">
+      <div class="tile-bar">
+        <span class="tile-name">🛰 NASA WORLDVIEW</span>
+        <div class="tile-meta">
+          <span class="tile-tag sat">SAT</span>
+          <span>MODIS/VIIRS · True Color</span>
+          <span id="age-nasa">–</span>
+        </div>
+      </div>
+      <div class="tile-body">
+        <div class="tile-loading" id="load-nasa">
+          <div class="spinner"></div>
+          <div class="loading-text">CHARGEMENT NASA…</div>
+        </div>
+        <iframe
+          id="iframe-nasa"
+          src="https://worldview.earthdata.nasa.gov/?v=-180,-90,180,90&l=VIIRS_SNPP_CorrectedReflectance_TrueColor(hidden),MODIS_Terra_CorrectedReflectance_TrueColor,Coastlines_15m&t=2024-03-12&z=1&ics=true&ici=5&icd=10"
+          allowfullscreen
+          onload="onIframeLoad('nasa')"
+        ></iframe>
+        <div class="refresh-badge" id="badge-nasa">AUTO 30min</div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+
+  <script>
+    // ═══════════════════════════════════════════════════════════
+    // HORLOGE UTC
+    // ═══════════════════════════════════════════════════════════
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent =
+        now.toUTCString().slice(17, 25);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ═══════════════════════════════════════════════════════════
+    // GESTION DES IFRAMES
+    // ═══════════════════════════════════════════════════════════
+    const tiles = {
+      meteo:   { refreshMs: 5  * 60 * 1000, lastRefresh: null },
+      aero:    { refreshMs: null,            lastRefresh: null }, // temps réel natif
+      naval:   { refreshMs: 3  * 60 * 1000, lastRefresh: null },
+      conflit: { refreshMs: 10 * 60 * 1000, lastRefresh: null },
+      radar:   { refreshMs: 5  * 60 * 1000, lastRefresh: null },
+      nasa:    { refreshMs: 30 * 60 * 1000, lastRefresh: null },
+    };
+
+    function onIframeLoad(id) {
+      const loader = document.getElementById('load-' + id);
+      if (loader) loader.classList.add('hidden');
+      tiles[id].lastRefresh = Date.now();
+      updateAge(id);
+    }
+
+    function updateAge(id) {
+      const el = document.getElementById('age-' + id);
+      if (!el || !tiles[id].lastRefresh) return;
+      const s = Math.floor((Date.now() - tiles[id].lastRefresh) / 1000);
+      el.textContent = s < 60 ? `${s}s` : `${Math.floor(s/60)}min`;
+    }
+
+    // Mise à jour des âges toutes les secondes
+    setInterval(() => {
+      Object.keys(tiles).forEach(updateAge);
+    }, 1000);
+
+    function reloadTile(id) {
+      const iframe = document.getElementById('iframe-' + id);
+      const loader = document.getElementById('load-' + id);
+      if (!iframe) return;
+      if (loader) loader.classList.remove('hidden');
+      iframe.src = iframe.src; // force reload
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // AUTO-REFRESH
+    // ═══════════════════════════════════════════════════════════
+    let autoRefreshEnabled = true;
+    let autoTimers = {};
+    let nextRefreshCountdown = 300; // secondes avant le prochain refresh global
+
+    function scheduleRefresh(id) {
+      if (!tiles[id].refreshMs) return;
+      clearTimeout(autoTimers[id]);
+      autoTimers[id] = setTimeout(() => {
+        if (autoRefreshEnabled) {
+          reloadTile(id);
+          scheduleRefresh(id);
+        }
+      }, tiles[id].refreshMs);
+    }
+
+    function startAllTimers() {
+      Object.keys(tiles).forEach(scheduleRefresh);
+    }
+
+    function stopAllTimers() {
+      Object.keys(autoTimers).forEach(id => clearTimeout(autoTimers[id]));
+    }
+
+    function toggleAutoRefresh() {
+      autoRefreshEnabled = !autoRefreshEnabled;
+      const btn = document.getElementById('auto-btn');
+      if (autoRefreshEnabled) {
+        btn.textContent = 'AUTO: ON';
+        btn.classList.add('active');
+        startAllTimers();
+      } else {
+        btn.textContent = 'AUTO: OFF';
+        btn.classList.remove('active');
+        stopAllTimers();
+      }
+    }
+
+    function refreshAll() {
+      Object.keys(tiles).forEach(reloadTile);
+    }
+
+    // Countdown display (basé sur le refresh le plus court = naval 3min)
+    let countdownVal = 180;
+    setInterval(() => {
+      if (!autoRefreshEnabled) { document.getElementById('next-refresh').textContent = 'AUTO: DÉSACTIVÉ'; return; }
+      countdownVal--;
+      if (countdownVal <= 0) countdownVal = 180;
+      document.getElementById('next-refresh').textContent =
+        `PROCHAIN REFRESH : ${countdownVal}s`;
+    }, 1000);
+
+    // ═══════════════════════════════════════════════════════════
+    // LAYOUTS
+    // ═══════════════════════════════════════════════════════════
+    const layouts = {
+      '2x3':  'layout-2x3',
+      '2x2':  'layout-2x2',
+      'focus':'layout-focus',
+    };
+
+    function setLayout(name) {
+      const grid = document.getElementById('grid');
+      Object.values(layouts).forEach(c => grid.classList.remove(c));
+      grid.classList.add(layouts[name]);
+
+      // En mode focus : la première tuile prend 2 lignes
+      const firstTile = grid.querySelector('.tile');
+      if (name === 'focus') {
+        firstTile.classList.add('span-row');
+      } else {
+        firstTile.classList.remove('span-row');
+      }
+
+      document.querySelectorAll('.ctrl-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent === name.toUpperCase() ||
+          (name === '2x3' && btn.textContent === '2×3') ||
+          (name === '2x2' && btn.textContent === '2×2') ||
+          (name === 'focus' && btn.textContent === 'FOCUS'));
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // INIT
+    // ═══════════════════════════════════════════════════════════
+    document.getElementById('auto-btn').classList.add('active');
+    startAllTimers();
+  </script>
+</body>
+</html>
